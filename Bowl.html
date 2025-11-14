@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitality Quest - Bowl Building Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6A4C93;
+            --primary-dark: #53397A;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --light: #F7F9FC;
+            --dark: #2D3047;
+            --success: #77DD77;
+            --warning: #FFD166;
+            --danger: #FF6B6B;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --gradient: linear-gradient(135deg, #6A4C93 0%, #4ECDC4 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #F7F9FC, #E8F4F8, #F0E6F6, #E8F4F8);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(106, 76, 147, 0.05);
+            animation: float 20s infinite linear;
+        }
+        
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            left: 80%;
+            animation-delay: -5s;
+        }
+        
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            top: 80%;
+            left: 10%;
+            animation-delay: -10s;
+        }
+        
+        .shape-4 {
+            width: 250px;
+            height: 250px;
+            top: 20%;
+            left: 70%;
+            animation-delay: -15s;
+        }
+        
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, 20px) rotate(90deg); }
+            50% { transform: translate(0, 40px) rotate(180deg); }
+            75% { transform: translate(-20px, 20px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: var(--gradient);
+            color: white;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 25s linear infinite;
+            z-index: 0;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .tagline {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+        
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 25px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .sidebar {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            border: 1px solid rgba(106, 76, 147, 0.1);
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(106, 76, 147, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(106, 76, 147, 0.1);
+            font-weight: 600;
+        }
+        
+        h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--gradient);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(106, 76, 147, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 76, 147, 0.4);
+        }
+        
+        .btn:hover::before {
+            opacity: 1;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #FF8E8E);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        /* Bowl Game Styles */
+        .bowl-game-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .bowl-game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .bowl-game-header h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .bowl-game-header p {
+            font-size: 1.1rem;
+            color: var(--dark);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .bowl-game-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .ingredients-section {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .ingredient-category {
+            margin-bottom: 25px;
+        }
+        
+        .ingredient-category h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ingredient-category h4 i {
+            color: var(--accent);
+        }
+        
+        .ingredients-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .ingredient {
+            background: white;
+            border-radius: 10px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            user-select: none;
+        }
+        
+        .ingredient:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: var(--accent);
+        }
+        
+        .ingredient:active {
+            transform: scale(0.95);
+        }
+        
+        .ingredient.added {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
+        .ingredient-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: white;
+        }
+        
+        .base .ingredient-icon { background: #8B4513; }
+        .protein .ingredient-icon { background: #D2691E; }
+        .veggies .ingredient-icon { background: #228B22; }
+        .fats .ingredient-icon { background: #FFD700; }
+        .toppings .ingredient-icon { background: #9370DB; }
+        
+        .bowl-section {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+        }
+        
+        .bowl {
+            width: 250px;
+            height: 120px;
+            background: #F5F5DC;
+            border-radius: 0 0 125px 125px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .bowl-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            transition: height 0.5s ease;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+        }
+        
+        .bowl-layer {
+            width: 100%;
+            height: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            position: relative;
+        }
+        
+        .remove-ingredient {
+            position: absolute;
+            right: 5px;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .bowl-layer:hover .remove-ingredient {
+            opacity: 1;
+        }
+        
+        .bowl-empty {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .bowl-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .bowl-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .stat-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .game-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+        }
+        
+        .game-feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .feedback-success {
+            background: rgba(119, 221, 119, 0.2);
+            color: #2E8B57;
+            border: 1px solid #77DD77;
+        }
+        
+        .feedback-error {
+            background: rgba(255, 107, 107, 0.2);
+            color: #B22222;
+            border: 1px solid #FF6B6B;
+        }
+        
+        .bowl-game-rules {
+            background: rgba(106, 76, 147, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .bowl-game-rules h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .rules-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .rule-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .rule-icon {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 1500;
+            transform: translateX(150%);
+            transition: transform 0.4s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .notification.active {
+            transform: translateX(0);
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary);
+            opacity: 0;
+            z-index: 1000;
+        }
+        
+        @media (max-width: 968px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+            
+            .bowl-game-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .bowl {
+                width: 200px;
+                height: 100px;
+            }
+            
+            .ingredients-list {
+                justify-content: center;
+            }
+            
+            .rules-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bg">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+        <div class="floating-shape shape-4"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>Vitality Quest</h1>
+            <p class="tagline">Build Your Perfect Bowl - A Nutrition Adventure!</p>
+        </header>
+        
+        <div class="game-container">
+            <div class="main-content">
+                <div class="card">
+                    <div class="bowl-game-container">
+                        <div class="bowl-game-header">
+                            <h2>Build Your Own Bowl!</h2>
+                            <p>Click ingredients to add them to your bowl. Create a balanced meal with protein + 3 different colored veggies + healthy fat!</p>
+                        </div>
+                        
+                        <div class="bowl-game-content">
+                            <div class="ingredients-section">
+                                <div class="ingredient-category base">
+                                    <h4><i class="fas fa-seedling"></i> Base (Carbs)</h4>
+                                    <div class="ingredients-list">
+                                        <div class="ingredient" data-type="base" data-color="brown">
+                                            <div class="ingredient-icon"><i class="fas fa-wheat"></i></div>
+                                            <span>Quinoa</span>
+                                        </div>
+                                        <div class="ingredient" data-type="base" data-color="brown">
+                                            <div class="ingredient-icon"><i class="fas fa-bread-slice"></i></div>
+                                            <span>Brown Rice</span>
+                                        </div>
+                                        <div class="ingredient" data-type="base" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-leaf"></i></div>
+                                            <span>Mixed Greens</span>
+                                        </div>
+                                        <div class="ingredient" data-type="base" data-color="yellow">
+                                            <div class="ingredient-icon"><i class="fas fa-utensils"></i></div>
+                                            <span>Whole-wheat Couscous</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="ingredient-category protein">
+                                    <h4><i class="fas fa-dumbbell"></i> Protein</h4>
+                                    <div class="ingredients-list">
+                                        <div class="ingredient" data-type="protein" data-color="brown">
+                                            <div class="ingredient-icon"><i class="fas fa-drumstick-bite"></i></div>
+                                            <span>Grilled Chicken</span>
+                                        </div>
+                                        <div class="ingredient" data-type="protein" data-color="yellow">
+                                            <div class="ingredient-icon"><i class="fas fa-seedling"></i></div>
+                                            <span>Chickpeas</span>
+                                        </div>
+                                        <div class="ingredient" data-type="protein" data-color="black">
+                                            <div class="ingredient-icon"><i class="fas fa-seedling"></i></div>
+                                            <span>Black Beans</span>
+                                        </div>
+                                        <div class="ingredient" data-type="protein" data-color="white">
+                                            <div class="ingredient-icon"><i class="fas fa-cube"></i></div>
+                                            <span>Tofu</span>
+                                        </div>
+                                        <div class="ingredient" data-type="protein" data-color="orange">
+                                            <div class="ingredient-icon"><i class="fas fa-seedling"></i></div>
+                                            <span>Lentils</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="ingredient-category veggies">
+                                    <h4><i class="fas fa-carrot"></i> Veggies (The Rainbow)</h4>
+                                    <div class="ingredients-list">
+                                        <div class="ingredient" data-type="veggie" data-color="red">
+                                            <div class="ingredient-icon"><i class="fas fa-pepper-hot"></i></div>
+                                            <span>Roasted Bell Peppers</span>
+                                        </div>
+                                        <div class="ingredient" data-type="veggie" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-tree"></i></div>
+                                            <span>Steamed Broccoli</span>
+                                        </div>
+                                        <div class="ingredient" data-type="veggie" data-color="yellow">
+                                            <div class="ingredient-icon"><i class="fas fa-corn"></i></div>
+                                            <span>Corn</span>
+                                        </div>
+                                        <div class="ingredient" data-type="veggie" data-color="purple">
+                                            <div class="ingredient-icon"><i class="fas fa-apple-alt"></i></div>
+                                            <span>Red Cabbage</span>
+                                        </div>
+                                        <div class="ingredient" data-type="veggie" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-leaf"></i></div>
+                                            <span>Spinach</span>
+                                        </div>
+                                        <div class="ingredient" data-type="veggie" data-color="orange">
+                                            <div class="ingredient-icon"><i class="fas fa-carrot"></i></div>
+                                            <span>Carrots</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="ingredient-category fats">
+                                    <h4><i class="fas fa-oil-can"></i> Healthy Fats</h4>
+                                    <div class="ingredients-list">
+                                        <div class="ingredient" data-type="fat" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-avocado"></i></div>
+                                            <span>Avocado Slices</span>
+                                        </div>
+                                        <div class="ingredient" data-type="fat" data-color="white">
+                                            <div class="ingredient-icon"><i class="fas fa-seedling"></i></div>
+                                            <span>Pumpkin Seeds</span>
+                                        </div>
+                                        <div class="ingredient" data-type="fat" data-color="beige">
+                                            <div class="ingredient-icon"><i class="fas fa-tint"></i></div>
+                                            <span>Drizzle of Tahini</span>
+                                        </div>
+                                        <div class="ingredient" data-type="fat" data-color="yellow">
+                                            <div class="ingredient-icon"><i class="fas fa-oil-can"></i></div>
+                                            <span>Olive Oil</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="ingredient-category toppings">
+                                    <h4><i class="fas fa-star"></i> Toppings & Drinks</h4>
+                                    <div class="ingredients-list">
+                                        <div class="ingredient" data-type="topping" data-color="white">
+                                            <div class="ingredient-icon"><i class="fas fa-cheese"></i></div>
+                                            <span>Feta Cheese</span>
+                                        </div>
+                                        <div class="ingredient" data-type="topping" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-lemon"></i></div>
+                                            <span>Squeeze of Lime</span>
+                                        </div>
+                                        <div class="ingredient" data-type="topping" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-leaf"></i></div>
+                                            <span>Fresh Herbs</span>
+                                        </div>
+                                        <div class="ingredient" data-type="drink" data-color="blue">
+                                            <div class="ingredient-icon"><i class="fas fa-tint"></i></div>
+                                            <span>Water</span>
+                                        </div>
+                                        <div class="ingredient" data-type="drink" data-color="green">
+                                            <div class="ingredient-icon"><i class="fas fa-mug-hot"></i></div>
+                                            <span>Herbal Tea</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bowl-section">
+                                <div class="bowl">
+                                    <div class="bowl-content" id="bowl-content">
+                                        <div class="bowl-empty">Your bowl is empty. Click ingredients to build your meal!</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bowl-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value" id="protein-count">0</div>
+                                        <div class="stat-label">Proteins</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value" id="veggie-count">0</div>
+                                        <div class="stat-label">Veggies</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value" id="color-count">0</div>
+                                        <div class="stat-label">Colors</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value" id="fat-count">0</div>
+                                        <div class="stat-label">Healthy Fats</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bowl-actions">
+                                    <button class="btn" id="check-bowl">Check My Bowl</button>
+                                    <button class="btn btn-secondary" id="reset-bowl">Start Over</button>
+                                </div>
+                                
+                                <div class="game-feedback" id="game-feedback"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="bowl-game-rules">
+                            <h3>Bowl Building Challenge</h3>
+                            <div class="rules-list">
+                                <div class="rule-item">
+                                    <div class="rule-icon"><i class="fas fa-dumbbell"></i></div>
+                                    <p>Include at least 1 protein source</p>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-icon"><i class="fas fa-palette"></i></div>
+                                    <p>Include 3 different colored veggies</p>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-icon"><i class="fas fa-oil-can"></i></div>
+                                    <p>Add a healthy fat</p>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-icon"><i class="fas fa-trophy"></i></div>
+                                    <p>Complete all for Nutrition Champion status!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="level-indicator">
+                    <div class="level-circle"><span id="user-level">1</span></div>
+                    <h3>Bowl Builder</h3>
+                    <p id="points-display">0/100 points to next level</p>
+                </div>
+                
+                <div class="user-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="bowls-created">0</div>
+                        <div class="stat-label">Bowls Created</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="perfect-bowls">0</div>
+                        <div class="stat-label">Perfect Bowls</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="challenges-done">0</div>
+                        <div class="stat-label">Challenges Done</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="streak-count">0</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                </div>
+                
+                <h3>My Badges</h3>
+                <div class="badge-grid">
+                    <div class="badge" data-badge="first-bowl">
+                        <div class="badge-icon">🥣</div>
+                        <div class="badge-name">First Bowl</div>
+                        <div class="badge-progress">
+                            <div class="badge-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="badge" data-badge="color-master">
+                        <div class="badge-icon">🌈</div>
+                        <div class="badge-name">Color Master</div>
+                        <div class="badge-progress">
+                            <div class="badge-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="badge" data-badge="protein-pro">
+                        <div class="badge-icon">💪</div>
+                        <div class="badge-name">Protein Pro</div>
+                        <div class="badge-progress">
+                            <div class="badge-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="badge" data-badge="perfect-bowl">
+                        <div class="badge-icon">🏆</div>
+                        <div class="badge-name">Perfect Bowl</div>
+                        <div class="badge-progress">
+                            <div class="badge-progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="view-recipes">View Recipes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Notification message</span>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            currentBowl: [],
+            userLevel: 1,
+            userPoints: 0,
+            bowlsCreated: 0,
+            perfectBowls: 0,
+            challengesDone: 0,
+            streakCount: 0,
+            badges: {
+                'first-bowl': false,
+                'color-master': false,
+                'protein-pro': false,
+                'perfect-bowl': false
+            }
+        };
+
+        // Color mapping for ingredients
+        const colorMap = {
+            'red': '#FF6B6B',
+            'green': '#77DD77',
+            'blue': '#4ECDC4',
+            'yellow': '#FFD166',
+            'orange': '#FFA500',
+            'purple': '#9370DB',
+            'brown': '#8B4513',
+            'black': '#2D3047',
+            'white': '#F5F5F5',
+            'beige': '#F5E6D3'
+        };
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up ingredient click events
+            setupClickToAdd();
+            
+            // Set up event listeners
+            document.getElementById('check-bowl').addEventListener('click', checkBowl);
+            document.getElementById('reset-bowl').addEventListener('click', resetBowl);
+            document.getElementById('view-recipes').addEventListener('click', viewRecipes);
+            
+            // Update UI with initial state
+            updateUI();
+        });
+
+        // Set up click to add functionality
+        function setupClickToAdd() {
+            const ingredients = document.querySelectorAll('.ingredient');
+            
+            ingredients.forEach(ingredient => {
+                ingredient.addEventListener('click', function() {
+                    // Extract ingredient data
+                    const ingredientType = this.getAttribute('data-type');
+                    const ingredientColor = this.getAttribute('data-color');
+                    const ingredientName = this.textContent.trim();
+                    
+                    // Add to bowl
+                    addToBowl(ingredientType, ingredientColor, ingredientName, colorMap[ingredientColor]);
+                    
+                    // Visual feedback
+                    this.classList.add('added');
+                    setTimeout(() => {
+                        this.classList.remove('added');
+                    }, 300);
+                    
+                    // Update UI
+                    updateBowlDisplay();
+                    updateStats();
+                });
+            });
+        }
+
+        // Add ingredient to the bowl
+        function addToBowl(type, color, name, hexColor) {
+            gameState.currentBowl.push({
+                type: type,
+                color: color,
+                name: name,
+                hexColor: hexColor
+            });
+            
+            // Update bowl creation count
+            if (gameState.currentBowl.length === 1) {
+                gameState.bowlsCreated++;
+                checkBadge('first-bowl');
+            }
+        }
+
+        // Update the visual representation of the bowl
+        function updateBowlDisplay() {
+            const bowlContent = document.getElementById('bowl-content');
+            const bowlEmpty = bowlContent.querySelector('.bowl-empty');
+            
+            // Remove empty message if bowl has ingredients
+            if (gameState.currentBowl.length > 0 && bowlEmpty) {
+                bowlEmpty.remove();
+            }
+            
+            // Clear current bowl display
+            bowlContent.innerHTML = '';
+            
+            // Calculate bowl fill height based on number of ingredients
+            const fillHeight = Math.min(100, gameState.currentBowl.length * 15);
+            bowlContent.style.height = `${fillHeight}%`;
+            
+            // Add each ingredient as a layer in the bowl
+            gameState.currentBowl.forEach((ingredient, index) => {
+                const layer = document.createElement('div');
+                layer.className = 'bowl-layer';
+                layer.style.backgroundColor = ingredient.hexColor;
+                layer.textContent = ingredient.name;
+                layer.style.zIndex = index;
+                
+                // Add remove button
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-ingredient';
+                removeBtn.innerHTML = '×';
+                removeBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    removeFromBowl(index);
+                });
+                
+                layer.appendChild(removeBtn);
+                bowlContent.appendChild(layer);
+            });
+            
+            // If bowl is empty, show empty message
+            if (gameState.currentBowl.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'bowl-empty';
+                emptyMsg.textContent = 'Your bowl is empty. Click ingredients to build your meal!';
+                bowlContent.appendChild(emptyMsg);
+                bowlContent.style.height = '0%';
+            }
+        }
+
+        // Remove ingredient from bowl
+        function removeFromBowl(index) {
+            gameState.currentBowl.splice(index, 1);
+            updateBowlDisplay();
+            updateStats();
+        }
+
+        // Update statistics display
+        function updateStats() {
+            const proteinCount = gameState.currentBowl.filter(item => item.type === 'protein').length;
+            const veggieCount = gameState.currentBowl.filter(item => item.type === 'veggie').length;
+            const fatCount = gameState.currentBowl.filter(item => item.type === 'fat').length;
+            
+            // Count unique colors in veggies
+            const veggieColors = [...new Set(gameState.currentBowl
+                .filter(item => item.type === 'veggie')
+                .map(item => item.color))];
+            const colorCount = veggieColors.length;
+            
+            document.getElementById('protein-count').textContent = proteinCount;
+            document.getElementById('veggie-count').textContent = veggieCount;
+            document.getElementById('color-count').textContent = colorCount;
+            document.getElementById('fat-count').textContent = fatCount;
+        }
+
+        // Check if the bowl meets the challenge requirements
+        function checkBowl() {
+            const proteinCount = gameState.currentBowl.filter(item => item.type === 'protein').length;
+            const veggieCount = gameState.currentBowl.filter(item => item.type === 'veggie').length;
+            const fatCount = gameState.currentBowl.filter(item => item.type === 'fat').length;
+            
+            // Count unique colors in veggies
+            const veggieColors = [...new Set(gameState.currentBowl
+                .filter(item => item.type === 'veggie')
+                .map(item => item.color))];
+            const colorCount = veggieColors.length;
+            
+            const feedback = document.getElementById('game-feedback');
+            feedback.className = 'game-feedback';
+            
+            // Check requirements
+            let message = '';
+            let isSuccess = false;
+            
+            if (proteinCount === 0) {
+                message = "Your bowl needs a protein source! Add grilled chicken, tofu, or beans.";
+            } else if (veggieCount < 3) {
+                message = `You have ${veggieCount} veggies, but you need 3 different ones for a rainbow bowl!`;
+            } else if (colorCount < 3) {
+                message = `You have ${colorCount} different colored veggies, but you need 3 for a rainbow bowl!`;
+            } else if (fatCount === 0) {
+                message = "Don't forget a healthy fat like avocado or seeds!";
+            } else {
+                message = "🎉 Amazing! You've created a perfectly balanced bowl! You're a Nutrition Champion!";
+                isSuccess = true;
+                
+                // Award points and update stats for successful bowl
+                gameState.userPoints += 25;
+                gameState.perfectBowls++;
+                gameState.challengesDone++;
+                
+                // Check for badge achievements
+                checkBadge('color-master');
+                checkBadge('protein-pro');
+                checkBadge('perfect-bowl');
+                
+                // Check for level up
+                checkLevelUp();
+                
+                // Show confetti for success
+                createConfetti();
+            }
+            
+            // Show feedback
+            feedback.textContent = message;
+            feedback.classList.add('show');
+            feedback.classList.add(isSuccess ? 'feedback-success' : 'feedback-error');
+            
+            // Update UI
+            updateUI();
+            
+            // Hide feedback after 5 seconds
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 5000);
+        }
+
+        // Reset the bowl to empty
+        function resetBowl() {
+            gameState.currentBowl = [];
+            updateBowlDisplay();
+            updateStats();
+            
+            const feedback = document.getElementById('game-feedback');
+            feedback.classList.remove('show');
+        }
+
+        // Check for badge achievements
+        function checkBadge(badgeName) {
+            if (!gameState.badges[badgeName]) {
+                gameState.badges[badgeName] = true;
+                showNotification(`You've earned the ${badgeName.replace('-', ' ')} badge!`);
+                
+                // Update badge display
+                const badgeElement = document.querySelector(`[data-badge="${badgeName}"]`);
+                if (badgeElement) {
+                    badgeElement.classList.add('earned');
+                    const progressFill = badgeElement.querySelector('.badge-progress-fill');
+                    progressFill.style.width = '100%';
+                }
+            }
+        }
+
+        // Check if user has leveled up
+        function checkLevelUp() {
+            const pointsNeeded = gameState.userLevel * 100;
+            if (gameState.userPoints >= pointsNeeded) {
+                gameState.userLevel++;
+                gameState.userPoints = 0; // Reset points for next level
+                showNotification(`Congratulations! You've reached Level ${gameState.userLevel}!`);
+                updateUI();
+            }
+        }
+
+        // Update the user interface with current game state
+        function updateUI() {
+            document.getElementById('user-level').textContent = gameState.userLevel;
+            document.getElementById('points-display').textContent = `${gameState.userPoints}/${gameState.userLevel * 100} points to next level`;
+            document.getElementById('bowls-created').textContent = gameState.bowlsCreated;
+            document.getElementById('perfect-bowls').textContent = gameState.perfectBowls;
+            document.getElementById('challenges-done').textContent = gameState.challengesDone;
+            document.getElementById('streak-count').textContent = gameState.streakCount;
+        }
+
+        // Show recipe view (placeholder function)
+        function viewRecipes() {
+            showNotification("Opening recipe collection...");
+            // In a full implementation, this would navigate to the recipe section
+            setTimeout(() => {
+                window.location.href = "YourDailyDoseOfRecipes.html"; 
+            }, 2000); // Match your notification duration
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        // Confetti animation
+        function createConfetti() {
+            const colors = ['#6A4C93', '#FF6B6B', '#4ECDC4', '#77DD77', '#FFD166'];
+            const confettiCount = 100;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(confetti);
+                
+                // Animate confetti
+                const animation = confetti.animate([
+                    { top: '-10px', opacity: 1, transform: `rotate(0deg) translateX(0)` },
+                    { top: '100vh', opacity: 0, transform: `rotate(720deg) translateX(${Math.random() * 200 - 100}px)` }
+                ], {
+                    duration: 2000 + Math.random() * 3000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                });
+                
+                // Remove confetti after animation
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+    </script>
+</body>
+</html>
